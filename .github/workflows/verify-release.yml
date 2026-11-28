@@ -1,0 +1,35 @@
+name: Release security checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, security/release-verification]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify signed release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify files and browser policy
+        run: node .github/scripts/verify-release.mjs
+      - name: Verify Android package and signing identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(awk '{print $2}' SHA256SUMS.txt)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          AAPT="$(dirname "$APKSIGNER")/aapt"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/ncd-certificate.txt"
+          test "$(grep -c 'certificate SHA-256 digest:' "$RUNNER_TEMP/ncd-certificate.txt")" -eq 1
+          grep -Fq 'certificate SHA-256 digest: f1611191bc9edf0ded01534185f081879a93b0ee597ff869f93af3784fdfa811' "$RUNNER_TEMP/ncd-certificate.txt"
+          "$AAPT" dump badging "$APK" > "$RUNNER_TEMP/ncd-package.txt"
+          grep -Fq "package: name='com.thurinjapuram.ncd'" "$RUNNER_TEMP/ncd-package.txt"
+          if grep -q 'application-debuggable' "$RUNNER_TEMP/ncd-package.txt"; then exit 1; fi
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml > "$RUNNER_TEMP/ncd-manifest.txt"
+          grep -Eq 'android:allowBackup.*0x0$' "$RUNNER_TEMP/ncd-manifest.txt"
+          grep -Eq 'android:usesCleartextTraffic.*0x0$' "$RUNNER_TEMP/ncd-manifest.txt"
