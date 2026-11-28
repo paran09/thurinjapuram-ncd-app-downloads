@@ -17,7 +17,7 @@ for(const directive of ["default-src 'none'","script-src 'none'","connect-src 'n
 assert.ok(html.includes('name="referrer" content="no-referrer"'));
 for(const asset of html.matchAll(/(?:href|src)="([^"]+)"/g)){
  assert.ok(!/^[a-z]+:|^\/\//i.test(asset[1]),'External or executable links are not permitted');
- const target=path.resolve(asset[1]);assert.ok(target===process.cwd()||target.startsWith(process.cwd()+path.sep),'Asset escapes site root');assert.ok(await stat(target));
+ const relative=asset[1].split('#')[0];if(!relative)continue;const target=path.resolve(relative);assert.ok(target===process.cwd()||target.startsWith(process.cwd()+path.sep),'Asset escapes site root');assert.ok(await stat(target));
 }
 for(const file of await readdir('.'))assert.ok(!/\.(p12|pfx|jks|keystore|pem|csv|sqlite|db)$|^\.env/i.test(file),'Private or clinical file is not permitted');
 console.log('PASS: APK checksum, page/checksum consistency, browser policy, local assets and public-file checks.');
