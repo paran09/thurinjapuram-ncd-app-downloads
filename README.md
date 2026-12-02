@@ -2,7 +2,7 @@
 
 Public download page and signed APK for Thurinjapuram Block.
 
-Version 1.1.15 (127), package `com.thurinjapuram.ncd`, minimum Android 8.0.
+Version 1.1.16 (128), package `com.thurinjapuram.ncd`, minimum Android 8.0.
 
 The APK is publicly downloadable. Staff sign-in is still required inside the app. This repository contains no patient data, credentials, private signing keys or screening application source.
 
