@@ -1,6 +1,6 @@
 # NCD Workspace Android downloads
 
-Public download page and signed APK for Thurinjapuram Block.
+Public download page and signed APK for Tiruvannamalai HUD.
 
 Version 1.1.24 (136), package `com.thurinjapuram.ncd`, minimum Android 8.0.
 
